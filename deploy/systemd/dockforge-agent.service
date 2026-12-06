@@ -1,0 +1,16 @@
+[Unit]
+Description=DockForge node agent
+After=docker.service
+Requires=docker.service
+
+[Service]
+EnvironmentFile=/etc/dockforge/agent.env
+ExecStart=/usr/local/bin/dockforge-agent
+Restart=on-failure
+User=root
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/dockforge
+
+[Install]
+WantedBy=multi-user.target

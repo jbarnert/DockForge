@@ -1,0 +1,19 @@
+# General
+.DS_Store
+.env
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Backend
+backend/bin/
+backend/coverage.out
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime data
+/data/

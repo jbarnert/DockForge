@@ -1,0 +1,91 @@
+# Copyright 2026 The DockForge Authors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+openapi: 3.0.3
+info:
+  title: DockForge API
+  version: 0.1.0
+  license:
+    name: Apache-2.0
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    Resources:
+      type: object
+      properties:
+        cpuMilli: { type: integer, description: "1000 = one core" }
+        memoryMiB: { type: integer }
+        diskGiB: { type: integer }
+    Workspace:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        imageId: { type: string }
+        status: { type: string, enum: [creating, stopped, starting, running, stopping, deleting, error] }
+        statusMessage: { type: string }
+        resources: { $ref: "#/components/schemas/Resources" }
+        createdAt: { type: string, format: date-time }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+security:
+  - bearer: []
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Log in, returns a session token
+      responses: { "200": { description: OK }, "401": { description: Invalid credentials } }
+  /me:
+    get: { summary: Current user, responses: { "200": { description: OK } } }
+  /me/quota:
+    get: { summary: Limits and current usage, responses: { "200": { description: OK } } }
+  /catalog:
+    get: { summary: List catalog images, responses: { "200": { description: OK } } }
+  /workspaces:
+    get: { summary: List own workspaces, responses: { "200": { description: OK } } }
+    post:
+      summary: Create a workspace (422 quota_exceeded when over budget)
+      responses: { "201": { description: Created }, "422": { description: Quota exceeded } }
+  /workspaces/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get: { summary: Get workspace, responses: { "200": { description: OK }, "404": { description: Not found } } }
+    delete:
+      summary: Delete workspace (purge=true also deletes the home volume)
+      parameters: [{ name: purge, in: query, schema: { type: boolean } }]
+      responses: { "204": { description: Deleted } }
+  /workspaces/{id}/start:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    post: { summary: Start (checks CPU/RAM budget), responses: { "200": { description: OK }, "422": { description: Quota exceeded } } }
+  /workspaces/{id}/stop:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    post: { summary: Stop, responses: { "200": { description: OK } } }
+  /workspaces/{id}/connect:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    post:
+      summary: Get a short-lived remote-desktop URL
+      responses: { "200": { description: OK }, "409": { description: Workspace not running } }
+  /admin/users:
+    post: { summary: Create a user (admin only), responses: { "201": { description: Created } } }
