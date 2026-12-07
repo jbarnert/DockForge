@@ -22,12 +22,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/catalog"
-	"github.com/dockforge/dockforge/backend/internal/node"
-	"github.com/dockforge/dockforge/backend/internal/platform/auth"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
-	"github.com/dockforge/dockforge/backend/internal/remote"
-	"github.com/dockforge/dockforge/backend/internal/workspace"
+	"github.com/jbarnert/DockForge/backend/internal/catalog"
+	"github.com/jbarnert/DockForge/backend/internal/node"
+	"github.com/jbarnert/DockForge/backend/internal/platform/auth"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/remote"
+	"github.com/jbarnert/DockForge/backend/internal/workspace"
 )
 
 var ErrNotRunning = errors.New("access: workspace is not running")

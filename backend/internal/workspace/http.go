@@ -20,10 +20,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/dockforge/dockforge/backend/internal/catalog"
-	"github.com/dockforge/dockforge/backend/internal/node"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
-	"github.com/dockforge/dockforge/backend/internal/quota"
+	"github.com/jbarnert/DockForge/backend/internal/catalog"
+	"github.com/jbarnert/DockForge/backend/internal/node"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/quota"
 )
 
 type Handler struct {

@@ -16,7 +16,7 @@
 
 package catalog
 
-import "github.com/dockforge/dockforge/backend/internal/quota"
+import "github.com/jbarnert/DockForge/backend/internal/quota"
 
 type Image struct {
 	ID             string          `json:"id"`

@@ -1,3 +1,3 @@
-module github.com/dockforge/dockforge/backend
+module github.com/jbarnert/DockForge/backend
 
 go 1.24

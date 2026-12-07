@@ -27,9 +27,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dockforge/dockforge/backend/internal/agent/runtime"
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/agent/runtime"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
 )
 
 type Server struct {

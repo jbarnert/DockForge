@@ -30,8 +30,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/platform/auth"
-	"github.com/dockforge/dockforge/backend/internal/platform/ids"
+	"github.com/jbarnert/DockForge/backend/internal/platform/auth"
+	"github.com/jbarnert/DockForge/backend/internal/platform/ids"
 )
 
 type Role string
