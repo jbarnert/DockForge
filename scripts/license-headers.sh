@@ -67,6 +67,6 @@ $(make_header ' * ')
   fi
   cat "$tmp" > "$f"; rm -f "$tmp"
   echo "added header: $f"
-done < <(git ls-files -co --exclude-standard 2>/dev/null | grep -E '\.(go|ts|tsx|css|sh|yml|yaml|sql)$|(^|/)(Dockerfile|Makefile|Caddyfile)$' | grep -vE '(^|/)(node_modules|dist)/|package-lock' || true)
+done < <(git ls-files -co --exclude-standard 2>/dev/null | grep -E '\.(go|ts|tsx|css|sh|py|yml|yaml|sql)$|(^|/)(Dockerfile|Makefile|Caddyfile)$' | grep -vE '(^|/)(node_modules|dist)/|package-lock' || true)
 
 exit $missing
