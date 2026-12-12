@@ -14,10 +14,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-.PHONY: help env deps build test lint headers headers-check run-agent run-server run-web dev-up dev-down images
+.PHONY: help env deps build test e2e lint headers headers-check run-agent run-server run-web dev-up dev-down images
 
 help:
-	@echo "Targets: env deps build test lint headers headers-check run-agent run-server run-web dev-up dev-down images"
+	@echo "Targets: env deps build test e2e lint headers headers-check run-agent run-server run-web dev-up dev-down images"
 
 env:
 	@test ! -f .env || { echo ".env already exists"; exit 1; }
@@ -41,6 +41,9 @@ build:
 
 test:
 	cd backend && go vet ./... && go test ./...
+
+e2e:
+	./scripts/e2e/run.sh
 
 lint:
 	cd frontend && npm run lint
