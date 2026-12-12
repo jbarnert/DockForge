@@ -48,4 +48,7 @@ func (KasmVNC) Port() int    { return 6901 }
 func (KasmVNC) Env() map[string]string {
 	return map[string]string{"DOCKFORGE_REMOTE_PROVIDER": "kasmvnc", "DOCKFORGE_REMOTE_PORT": "6901"}
 }
-func (KasmVNC) ConnectPath(token string) string { return "/remote/" + token + "/" }
+func (KasmVNC) ConnectPath(token string) string {
+	base := "remote/" + token
+	return "/" + base + "/?path=" + base + "/websockify"
+}
