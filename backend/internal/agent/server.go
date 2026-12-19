@@ -27,9 +27,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jbarnert/DockForge/backend/internal/agent/runtime"
-	"github.com/jbarnert/DockForge/backend/internal/agentapi"
-	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/dockforge/dockforge/backend/internal/agent/runtime"
+	"github.com/dockforge/dockforge/backend/internal/agentapi"
+	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
 )
 
 type Server struct {
@@ -145,5 +145,5 @@ func (s *Server) fail(w http.ResponseWriter, err error) {
 		return
 	}
 	s.log.Error("agent operation failed", "err", err)
-	httpx.Error(w, http.StatusInternalServerError, "internal", "operation failed")
+	httpx.Error(w, http.StatusInternalServerError, "internal", err.Error())
 }
