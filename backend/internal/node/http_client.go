@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jbarnert/DockForge/backend/internal/agentapi"
+	"github.com/dockforge/dockforge/backend/internal/agentapi"
 )
 
 type HTTPClient struct {

@@ -1,6 +1,6 @@
 # Backend
 
-Go module `github.com/jbarnert/DockForge/backend`.
+Go module `github.com/dockforge/dockforge/backend`.
 
 - `cmd/dockforge-server`: control plane
 - `cmd/dockforge-agent`: node agent

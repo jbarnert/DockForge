@@ -22,7 +22,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
 )
 
 type ctxKey struct{}

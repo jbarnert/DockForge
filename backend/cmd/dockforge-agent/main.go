@@ -23,10 +23,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/jbarnert/DockForge/backend/internal/agent"
-	"github.com/jbarnert/DockForge/backend/internal/agent/runtime"
-	"github.com/jbarnert/DockForge/backend/internal/platform/config"
-	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/dockforge/dockforge/backend/internal/agent"
+	"github.com/dockforge/dockforge/backend/internal/agent/runtime"
+	"github.com/dockforge/dockforge/backend/internal/platform/config"
+	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
 )
 
 func main() {
@@ -37,7 +37,7 @@ func main() {
 		log.Error("invalid configuration", "err", err)
 		os.Exit(1)
 	}
-	rt := &runtime.DockerCLI{Bin: cfg.DockerBin, Runtime: cfg.ContainerRuntime, DataDir: cfg.DataDir, Log: log}
+	rt := &runtime.DockerCLI{Bin: cfg.DockerBin, Runtime: cfg.ContainerRuntime, DataDir: cfg.DataDir, HelperImage: cfg.HelperImage, Log: log}
 	srv := agent.NewServer(rt, cfg.Token, log)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

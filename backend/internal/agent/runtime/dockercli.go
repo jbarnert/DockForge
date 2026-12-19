@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -28,7 +29,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/jbarnert/DockForge/backend/internal/agentapi"
+	"github.com/dockforge/dockforge/backend/internal/agentapi"
 )
 
 var safeID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
@@ -40,10 +41,12 @@ var minimalCaps = []string{
 }
 
 type DockerCLI struct {
-	Bin     string
-	Runtime string
-	DataDir string
-	Log     *slog.Logger
+	Bin         string
+	Runtime     string
+	DataDir     string
+	HelperImage string
+	Log         *slog.Logger
+	removeAll   func(string) error
 }
 
 func containerName(id string) string  { return "df-" + id }
@@ -149,9 +152,31 @@ func (d *DockerCLI) Remove(ctx context.Context, id string, purge bool) error {
 		return err
 	}
 	if purge {
-		return os.RemoveAll(d.homeDir(id))
+		return d.purgeHome(ctx, id)
 	}
 	return nil
+}
+
+func (d *DockerCLI) purgeHome(ctx context.Context, id string) error {
+	home := d.homeDir(id)
+	removeAll := d.removeAll
+	if removeAll == nil {
+		removeAll = os.RemoveAll
+	}
+	err := removeAll(home)
+	if err == nil || !errors.Is(err, fs.ErrPermission) {
+		return err
+	}
+
+	d.Log.Warn("home directory is not removable by the agent, using a helper container", "workspace", id)
+	image := d.HelperImage
+	if image == "" {
+		image = "busybox:stable"
+	}
+	_, err = d.docker(ctx, "run", "--rm", "--network", "none", "--user", "0",
+		"--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE", "--cap-add", "FOWNER",
+		"-v", filepath.Dir(home)+":/homes", image, "rm", "-rf", "/homes/"+id)
+	return err
 }
 
 func (d *DockerCLI) Inspect(ctx context.Context, id string) (agentapi.WorkspaceInfo, error) {

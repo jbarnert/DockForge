@@ -23,7 +23,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/jbarnert/DockForge/backend/internal/quota"
+	"github.com/dockforge/dockforge/backend/internal/quota"
 )
 
 type Server struct {
@@ -46,6 +46,7 @@ type Agent struct {
 	DataDir          string
 	DockerBin        string
 	ContainerRuntime string
+	HelperImage      string
 }
 
 func LoadServer() (Server, error) {
@@ -86,6 +87,7 @@ func LoadAgent() (Agent, error) {
 		DataDir:          str("DOCKFORGE_DATA_DIR", "/var/lib/dockforge"),
 		DockerBin:        str("DOCKFORGE_DOCKER_BIN", "docker"),
 		ContainerRuntime: os.Getenv("DOCKFORGE_CONTAINER_RUNTIME"),
+		HelperImage:      str("DOCKFORGE_HELPER_IMAGE", "busybox:stable"),
 	}
 	if c.Token == "" {
 		return c, errors.New("DOCKFORGE_AGENT_TOKEN must be set")
