@@ -21,8 +21,12 @@ COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -o /out/dockforge-server ./cmd/dockforge-server \
  && CGO_ENABLED=0 go build -trimpath -o /out/dockforge-agent ./cmd/dockforge-agent
 
+RUN mkdir -p /state
+
 FROM gcr.io/distroless/static-debian12:nonroot AS server
 COPY --from=build /out/dockforge-server /dockforge-server
+COPY --from=build --chown=65532:65532 /state /var/lib/dockforge-server
+ENV DOCKFORGE_STATE_DIR=/var/lib/dockforge-server
 EXPOSE 8080
 ENTRYPOINT ["/dockforge-server"]
 

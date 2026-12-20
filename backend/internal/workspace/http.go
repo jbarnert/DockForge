@@ -20,10 +20,10 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/dockforge/dockforge/backend/internal/catalog"
-	"github.com/dockforge/dockforge/backend/internal/node"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
-	"github.com/dockforge/dockforge/backend/internal/quota"
+	"github.com/jbarnert/DockForge/backend/internal/catalog"
+	"github.com/jbarnert/DockForge/backend/internal/node"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/quota"
 )
 
 type Handler struct {
@@ -36,7 +36,7 @@ func NewHandler(svc *Service, cat *catalog.Service, principal func(*http.Request
 	return &Handler{svc: svc, catalog: cat, principal: principal}
 }
 
-func (h *Handler) Register(mux *http.ServeMux, authed httpx.Middleware) {
+func (h *Handler) Register(mux *http.ServeMux, authed, admin httpx.Middleware) {
 	route := func(pattern string, fn http.HandlerFunc) {
 		mux.Handle(pattern, httpx.Chain(fn, authed))
 	}
@@ -48,6 +48,7 @@ func (h *Handler) Register(mux *http.ServeMux, authed httpx.Middleware) {
 	route("POST /api/v1/workspaces/{id}/start", h.start)
 	route("POST /api/v1/workspaces/{id}/stop", h.stop)
 	route("DELETE /api/v1/workspaces/{id}", h.delete)
+	mux.Handle("GET /api/v1/admin/orphans", httpx.Chain(http.HandlerFunc(h.orphans), authed, admin))
 }
 
 func (h *Handler) listCatalog(w http.ResponseWriter, _ *http.Request) {
@@ -130,6 +131,15 @@ func (h *Handler) delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) orphans(w http.ResponseWriter, r *http.Request) {
+	items, err := h.svc.Orphans(r.Context())
+	if err != nil && len(items) == 0 {
+		httpx.Error(w, http.StatusBadGateway, "node_unavailable", "could not list containers on all nodes")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
 func writeErr(w http.ResponseWriter, err error) {

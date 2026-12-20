@@ -22,7 +22,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
 )
 
 var ErrNoNodes = errors.New("node: no nodes available")
@@ -33,6 +33,7 @@ type Client interface {
 	Stop(ctx context.Context, workspaceID string) error
 	Delete(ctx context.Context, workspaceID string, purge bool) error
 	Inspect(ctx context.Context, workspaceID string) (agentapi.WorkspaceInfo, error)
+	List(ctx context.Context) ([]agentapi.WorkspaceInfo, error)
 	ProxyHandler(workspaceID string) http.Handler
 }
 
@@ -51,6 +52,12 @@ func (r *Registry) Add(id string, c Client) {
 		r.order = append(r.order, id)
 	}
 	r.byID[id] = c
+}
+
+func (r *Registry) IDs() []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return append([]string(nil), r.order...)
 }
 
 func (r *Registry) Get(id string) (Client, bool) {

@@ -20,7 +20,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
 )
 
 var ErrNotFound = errors.New("runtime: workspace not found")
@@ -31,4 +31,5 @@ type Runtime interface {
 	Stop(ctx context.Context, workspaceID string) error
 	Remove(ctx context.Context, workspaceID string, purge bool) error
 	Inspect(ctx context.Context, workspaceID string) (agentapi.WorkspaceInfo, error)
+	List(ctx context.Context) ([]agentapi.WorkspaceInfo, error)
 }

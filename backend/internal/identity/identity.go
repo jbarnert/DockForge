@@ -30,8 +30,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/platform/auth"
-	"github.com/dockforge/dockforge/backend/internal/platform/ids"
+	"github.com/jbarnert/DockForge/backend/internal/platform/auth"
+	"github.com/jbarnert/DockForge/backend/internal/platform/ids"
 )
 
 type Role string
@@ -66,6 +66,7 @@ type Store interface {
 	Create(ctx context.Context, u User) error
 	ByUsername(ctx context.Context, username string) (User, error)
 	ByID(ctx context.Context, id string) (User, error)
+	Update(ctx context.Context, u User) error
 }
 
 type Service struct {
@@ -91,6 +92,33 @@ func (s *Service) CreateUser(ctx context.Context, username, password string, rol
 		return User{}, err
 	}
 	return u, nil
+}
+
+func (s *Service) EnsureAdmin(ctx context.Context, username, password string) error {
+	u, err := s.store.ByUsername(ctx, username)
+	if errors.Is(err, ErrNotFound) {
+		_, err = s.CreateUser(ctx, username, password, RoleAdmin)
+		return err
+	}
+	if err != nil {
+		return err
+	}
+	if len(password) < 10 {
+		return fmt.Errorf("%w: password min 10 chars", ErrInvalidInput)
+	}
+	changed := false
+	if u.Role != RoleAdmin {
+		u.Role = RoleAdmin
+		changed = true
+	}
+	if !verifyPassword(password, u.PasswordHash) {
+		u.PasswordHash = hashPassword(password)
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	return s.store.Update(ctx, u)
 }
 
 func (s *Service) Login(ctx context.Context, username, password string) (string, User, error) {
@@ -201,4 +229,14 @@ func (m *MemoryStore) ByID(_ context.Context, id string) (User, error) {
 		return User{}, ErrNotFound
 	}
 	return u, nil
+}
+
+func (m *MemoryStore) Update(_ context.Context, u User) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if _, ok := m.byID[u.ID]; !ok {
+		return ErrNotFound
+	}
+	m.byID[u.ID] = u
+	return nil
 }

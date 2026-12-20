@@ -51,3 +51,16 @@ Home directories are node-local.
 
 `/home/user` is a host directory per workspace. The container filesystem survives stop and start.
 Recreating a container keeps only the home directory.
+
+## Server state and reconciliation
+
+Users and workspaces are written to JSON files in the state directory (`users.json`, `workspaces.json`). Files are
+replaced atomically and are only readable by the server user. Both stores sit behind the `identity.Store` and
+`workspace.Store` interfaces, so a database can replace them.
+
+The server reconciles its state with the node agents on startup and every 30 seconds:
+
+- a container that is running or stopped sets the workspace to that state
+- a missing container sets the workspace to `error`, unless it was being deleted, in which case the record is removed
+- an unreachable node leaves all states unchanged
+- containers without a workspace are reported as orphans and are never removed automatically

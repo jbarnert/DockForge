@@ -84,7 +84,10 @@ curl -s -H "Authorization: Bearer $TOKEN" -X POST localhost:8080/api/v1/admin/us
   -d '{"username":"alice","password":"a-long-password","role":"user"}'
 ```
 
-Users and workspaces are stored in memory and are lost when the server restarts.
+Users and workspaces are stored in `DOCKFORGE_STATE_DIR` (default: `data/server` next to the home directories) and
+survive restarts. On startup and every 30 seconds the server compares its state with the containers on the node and
+corrects the status of workspaces that changed in the meantime. Containers without a workspace are listed at
+`GET /api/v1/admin/orphans`.
 
 ## Run with Docker Compose
 

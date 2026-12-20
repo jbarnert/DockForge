@@ -55,11 +55,11 @@ check(True, "login and authentication")
 
 first = call("POST", "/api/v1/workspaces", {"name": "w1", "imageId": "ubuntu-xfce", "start": True}, token, 201)
 check(first["status"] == "running", "workspace starts")
-call("POST", "/api/v1/workspaces", {"name": "w2", "imageId": "ubuntu-xfce", "start": True}, token, 201)
+second = call("POST", "/api/v1/workspaces", {"name": "w2", "imageId": "ubuntu-xfce", "start": True}, token, 201)
 over = call("POST", "/api/v1/workspaces", {"name": "w3", "imageId": "ubuntu-xfce", "start": True}, token, 422)
 check(over["error"]["code"] == "quota_exceeded", "cpu quota is enforced for running workspaces")
 small = {"cpuMilli": 1000, "memoryMiB": 1024, "diskGiB": 10}
-call("POST", "/api/v1/workspaces", {"name": "w3", "imageId": "ubuntu-xfce", "resources": small}, token, 201)
+third = call("POST", "/api/v1/workspaces", {"name": "w3", "imageId": "ubuntu-xfce", "resources": small}, token, 201)
 usage = call("GET", "/api/v1/me/quota", None, token)["usage"]
 check(usage["cpuMilli"] == 4000 and usage["diskGiB"] == 50, "stopped workspaces only count disk")
 
@@ -94,3 +94,6 @@ check(True, "connect is rejected for stopped workspaces")
 call("DELETE", f"/api/v1/workspaces/{first['id']}?purge=true", None, token, 204)
 home = os.path.join(os.environ["E2E_DATA_DIR"], "homes", first["id"])
 check(not os.path.exists(home), "delete with purge removes the home directory")
+
+with open(os.environ["E2E_IDS_FILE"], "w") as handle:
+    json.dump({"running": second["id"], "stopped": third["id"]}, handle)

@@ -27,9 +27,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dockforge/dockforge/backend/internal/agent/runtime"
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/agent/runtime"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
 )
 
 type Server struct {
@@ -47,6 +47,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
+	mux.HandleFunc("GET /v1/workspaces", s.list)
 	mux.HandleFunc("POST /v1/workspaces", s.create)
 	mux.HandleFunc("GET /v1/workspaces/{id}", s.inspect)
 	mux.HandleFunc("POST /v1/workspaces/{id}/start", s.start)
@@ -83,6 +84,18 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, info)
+}
+
+func (s *Server) list(w http.ResponseWriter, r *http.Request) {
+	items, err := s.rt.List(r.Context())
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if items == nil {
+		items = []agentapi.WorkspaceInfo{}
+	}
+	httpx.JSON(w, http.StatusOK, agentapi.ListResponse{Items: items})
 }
 
 func (s *Server) inspect(w http.ResponseWriter, r *http.Request) {
