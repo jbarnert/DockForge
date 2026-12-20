@@ -30,7 +30,12 @@ type CreateRequest struct {
 
 type WorkspaceInfo struct {
 	WorkspaceID string `json:"workspaceId"`
+	OwnerID     string `json:"ownerId,omitempty"`
 	State       string `json:"state"`
 	IP          string `json:"ip,omitempty"`
 	RemotePort  int    `json:"remotePort,omitempty"`
+}
+
+type ListResponse struct {
+	Items []WorkspaceInfo `json:"items"`
 }

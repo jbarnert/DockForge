@@ -28,6 +28,8 @@ services:
       DOCKFORGE_DEFAULT_CPU_MILLI: ${DOCKFORGE_DEFAULT_CPU_MILLI:-4000}
       DOCKFORGE_DEFAULT_MEMORY_MIB: ${DOCKFORGE_DEFAULT_MEMORY_MIB:-8192}
       DOCKFORGE_DEFAULT_DISK_GIB: ${DOCKFORGE_DEFAULT_DISK_GIB:-50}
+    volumes:
+      - serverstate:/var/lib/dockforge-server
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -42,3 +44,6 @@ services:
     depends_on:
       - server
     restart: unless-stopped
+
+volumes:
+  serverstate:

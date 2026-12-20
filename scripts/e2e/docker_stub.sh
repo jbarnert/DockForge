@@ -33,7 +33,10 @@ case "$1" in
     for a in "$@"; do
       case "$a" in df-*) name="$a" ;; esac
       if [ "$prev" = "--label" ]; then
-        case "$a" in dockforge.remote_port=*) echo "${a#*=}" > "$S/port_$name" ;; esac
+        case "$a" in
+          dockforge.remote_port=*) echo "${a#*=}" > "$S/port_$name" ;;
+          dockforge.owner=*) echo "${a#*=}" > "$S/owner_$name" ;;
+        esac
       fi
       prev="$a"
     done
@@ -41,7 +44,14 @@ case "$1" in
     ;;
   start) echo running > "$S/st_$2" ;;
   stop) echo exited > "$S/st_$last" ;;
-  rm) rm -f "$S/st_$last" "$S/port_$last" ;;
+  rm) rm -f "$S/st_$last" "$S/port_$last" "$S/owner_$last" ;;
+  ps)
+    for f in "$S"/st_*; do
+      [ -e "$f" ] || continue
+      n="${f##*/st_}"
+      echo "${n#df-}|$(cat "$f")|$(cat "$S/owner_$n" 2>/dev/null)"
+    done
+    ;;
   inspect)
     [ -f "$S/st_$last" ] || { echo "Error: No such object" >&2; exit 1; }
     echo "$(cat "$S/st_$last")|127.0.0.1|$(cat "$S/port_$last")"

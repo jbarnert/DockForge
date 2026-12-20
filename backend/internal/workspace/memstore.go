@@ -75,3 +75,14 @@ func (s *MemoryStore) ListByOwner(_ context.Context, ownerID string) ([]Workspac
 	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
 	return out, nil
 }
+
+func (s *MemoryStore) List(_ context.Context) ([]Workspace, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := make([]Workspace, 0, len(s.m))
+	for _, w := range s.m {
+		out = append(out, w)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
+	return out, nil
+}

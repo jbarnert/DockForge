@@ -23,10 +23,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dockforge/dockforge/backend/internal/agent"
-	"github.com/dockforge/dockforge/backend/internal/agent/runtime"
-	"github.com/dockforge/dockforge/backend/internal/platform/config"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/agent"
+	"github.com/jbarnert/DockForge/backend/internal/agent/runtime"
+	"github.com/jbarnert/DockForge/backend/internal/platform/config"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
 )
 
 func main() {

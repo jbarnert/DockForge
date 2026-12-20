@@ -29,7 +29,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
 )
 
 var safeID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
@@ -195,10 +195,30 @@ func (d *DockerCLI) Inspect(ctx context.Context, id string) (agentapi.WorkspaceI
 	if len(parts) != 3 {
 		return agentapi.WorkspaceInfo{}, fmt.Errorf("runtime: unexpected inspect output %q", out)
 	}
-	state := parts[0]
-	if state == "exited" || state == "created" {
-		state = "stopped"
-	}
 	port, _ := strconv.Atoi(parts[2])
-	return agentapi.WorkspaceInfo{WorkspaceID: id, State: state, IP: parts[1], RemotePort: port}, nil
+	return agentapi.WorkspaceInfo{WorkspaceID: id, State: normalizeState(parts[0]), IP: parts[1], RemotePort: port}, nil
+}
+
+func normalizeState(state string) string {
+	if state == "exited" || state == "created" {
+		return "stopped"
+	}
+	return state
+}
+
+func (d *DockerCLI) List(ctx context.Context) ([]agentapi.WorkspaceInfo, error) {
+	const tmpl = `{{.Label "dockforge.workspace"}}|{{.State}}|{{.Label "dockforge.owner"}}`
+	out, err := d.docker(ctx, "ps", "-a", "--filter", "label=dockforge.managed=true", "--format", tmpl)
+	if err != nil {
+		return nil, err
+	}
+	var items []agentapi.WorkspaceInfo
+	for _, line := range strings.Split(out, "\n") {
+		parts := strings.Split(strings.TrimSpace(line), "|")
+		if len(parts) != 3 || parts[0] == "" {
+			continue
+		}
+		items = append(items, agentapi.WorkspaceInfo{WorkspaceID: parts[0], State: normalizeState(parts[1]), OwnerID: parts[2]})
+	}
+	return items, nil
 }

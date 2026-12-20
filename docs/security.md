@@ -16,5 +16,5 @@ Limitations:
 
 - `no-new-privileges` is not set because sudo needs setuid binaries.
 - Disk quotas are not enforced yet.
-- Data is held in memory and lost on restart.
+- State is stored in plain JSON files, including password hashes. The state directory is only accessible to the server user.
 - Remote access tokens are passed in the URL path.

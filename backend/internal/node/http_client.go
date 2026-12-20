@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/agentapi"
+	"github.com/jbarnert/DockForge/backend/internal/agentapi"
 )
 
 type HTTPClient struct {
@@ -106,6 +106,14 @@ func (c *HTTPClient) Inspect(ctx context.Context, id string) (agentapi.Workspace
 	var out agentapi.WorkspaceInfo
 	err := c.do(ctx, http.MethodGet, "/v1/workspaces/"+id, nil, &out)
 	return out, err
+}
+
+func (c *HTTPClient) List(ctx context.Context) ([]agentapi.WorkspaceInfo, error) {
+	var out agentapi.ListResponse
+	if err := c.do(ctx, http.MethodGet, "/v1/workspaces", nil, &out); err != nil {
+		return nil, err
+	}
+	return out.Items, nil
 }
 
 func (c *HTTPClient) ProxyHandler(workspaceID string) http.Handler {

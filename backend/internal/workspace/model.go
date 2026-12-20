@@ -21,7 +21,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/quota"
+	"github.com/jbarnert/DockForge/backend/internal/quota"
 )
 
 type Status string
@@ -68,5 +68,6 @@ type Store interface {
 	Get(ctx context.Context, id string) (Workspace, error)
 	Update(ctx context.Context, w Workspace) error
 	Delete(ctx context.Context, id string) error
+	List(ctx context.Context) ([]Workspace, error)
 	ListByOwner(ctx context.Context, ownerID string) ([]Workspace, error)
 }

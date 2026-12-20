@@ -20,10 +20,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/quota"
+	"github.com/jbarnert/DockForge/backend/internal/quota"
 )
 
 type Server struct {
@@ -34,6 +35,7 @@ type Server struct {
 	AgentURL      string
 	AgentToken    string
 	NodeID        string
+	StateDir      string
 	DefaultLimits quota.Limits
 	SessionTTL    time.Duration
 	RemoteTTL     time.Duration
@@ -58,6 +60,7 @@ func LoadServer() (Server, error) {
 		AgentURL:      str("DOCKFORGE_AGENT_URL", "http://127.0.0.1:9090"),
 		AgentToken:    os.Getenv("DOCKFORGE_AGENT_TOKEN"),
 		NodeID:        str("DOCKFORGE_NODE_ID", "node-1"),
+		StateDir:      stateDir(),
 		DefaultLimits: quota.Limits{
 			CPUMilli:  integer("DOCKFORGE_DEFAULT_CPU_MILLI", 4000),
 			MemoryMiB: integer("DOCKFORGE_DEFAULT_MEMORY_MIB", 8192),
@@ -93,6 +96,16 @@ func LoadAgent() (Agent, error) {
 		return c, errors.New("DOCKFORGE_AGENT_TOKEN must be set")
 	}
 	return c, nil
+}
+
+func stateDir() string {
+	if v := os.Getenv("DOCKFORGE_STATE_DIR"); v != "" {
+		return v
+	}
+	if d := os.Getenv("DOCKFORGE_DATA_DIR"); d != "" {
+		return filepath.Join(d, "server")
+	}
+	return "state"
 }
 
 func str(key, def string) string {

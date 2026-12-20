@@ -22,18 +22,20 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
+	"time"
 
-	"github.com/dockforge/dockforge/backend/internal/access"
-	"github.com/dockforge/dockforge/backend/internal/catalog"
-	"github.com/dockforge/dockforge/backend/internal/identity"
-	"github.com/dockforge/dockforge/backend/internal/node"
-	"github.com/dockforge/dockforge/backend/internal/platform/auth"
-	"github.com/dockforge/dockforge/backend/internal/platform/config"
-	"github.com/dockforge/dockforge/backend/internal/platform/httpx"
-	"github.com/dockforge/dockforge/backend/internal/quota"
-	"github.com/dockforge/dockforge/backend/internal/remote"
-	"github.com/dockforge/dockforge/backend/internal/workspace"
+	"github.com/jbarnert/DockForge/backend/internal/access"
+	"github.com/jbarnert/DockForge/backend/internal/catalog"
+	"github.com/jbarnert/DockForge/backend/internal/identity"
+	"github.com/jbarnert/DockForge/backend/internal/node"
+	"github.com/jbarnert/DockForge/backend/internal/platform/auth"
+	"github.com/jbarnert/DockForge/backend/internal/platform/config"
+	"github.com/jbarnert/DockForge/backend/internal/platform/httpx"
+	"github.com/jbarnert/DockForge/backend/internal/quota"
+	"github.com/jbarnert/DockForge/backend/internal/remote"
+	"github.com/jbarnert/DockForge/backend/internal/workspace"
 )
 
 func main() {
@@ -54,8 +56,18 @@ func run(log *slog.Logger) error {
 
 	signer := auth.NewSigner(cfg.SecretKey)
 
-	idSvc := identity.NewService(identity.NewMemoryStore(), signer, cfg.SessionTTL)
-	if _, err := idSvc.CreateUser(ctx, cfg.AdminUsername, cfg.AdminPassword, identity.RoleAdmin); err != nil {
+	userStore, err := identity.NewFileStore(filepath.Join(cfg.StateDir, "users.json"))
+	if err != nil {
+		return err
+	}
+	workspaceStore, err := workspace.NewFileStore(filepath.Join(cfg.StateDir, "workspaces.json"))
+	if err != nil {
+		return err
+	}
+	log.Info("state directory", "path", cfg.StateDir)
+
+	idSvc := identity.NewService(userStore, signer, cfg.SessionTTL)
+	if err := idSvc.EnsureAdmin(ctx, cfg.AdminUsername, cfg.AdminPassword); err != nil {
 		return err
 	}
 
@@ -69,8 +81,15 @@ func run(log *slog.Logger) error {
 	cat := catalog.NewService(nil)
 	providers := remote.NewProviders(remote.KasmVNC{})
 	quotas := quota.NewService(cfg.DefaultLimits)
-	wsSvc := workspace.NewService(workspace.NewMemoryStore(), cat, quotas, nodes, providers, log)
+	wsSvc := workspace.NewService(workspaceStore, cat, quotas, nodes, providers, log)
 	accessSvc := access.NewService(signer, cfg.RemoteTTL, wsSvc, cat, providers, nodes)
+
+	reconcileCtx, cancelReconcile := context.WithTimeout(ctx, 15*time.Second)
+	if err := wsSvc.Reconcile(reconcileCtx); err != nil {
+		log.Warn("initial reconcile incomplete", "err", err)
+	}
+	cancelReconcile()
+	go wsSvc.RunReconciler(ctx, 30*time.Second)
 
 	userID := func(r *http.Request) (string, bool) {
 		p, ok := identity.PrincipalFrom(r.Context())
@@ -82,7 +101,7 @@ func run(log *slog.Logger) error {
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	idSvc.Register(mux)
-	workspace.NewHandler(wsSvc, cat, userID).Register(mux, idSvc.Authenticated())
+	workspace.NewHandler(wsSvc, cat, userID).Register(mux, idSvc.Authenticated(), idSvc.AdminOnly())
 	accessSvc.Register(mux, idSvc.Authenticated(), func(c context.Context) (string, bool) {
 		p, ok := identity.PrincipalFrom(c)
 		return p.ID, ok
